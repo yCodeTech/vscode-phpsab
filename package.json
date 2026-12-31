@@ -5,15 +5,20 @@
   "version": "0.0.34",
   "icon": "php_logo.png",
   "publisher": "valeryanm",
-  "homepage": "https://github.com/valeryan/vscode-phpsab",
+  "contributors": [
+    "valeryan (https://github.com/valeryan)",
+    "yCodeTech <stuart-norman@hotmail.com> (https://github.com/yCodeTech)"
+  ],
+  "homepage": "https://github.com/ycodetech/vscode-phpsab",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/valeryan/vscode-phpsab.git"
+    "url": "https://github.com/ycodetech/vscode-phpsab.git"
   },
   "bugs": {
-    "url": "https://github.com/valeryan/vscode-phpsab/issues"
+    "url": "https://github.com/ycodetech/vscode-phpsab/issues"
   },
+  "qna": false,
   "engines": {
     "vscode": "^1.134.0"
   },
@@ -27,6 +32,7 @@
     "phpcs",
     "phpcbf",
     "linter",
+    "sniffer",
     "fixer"
   ],
   "activationEvents": [
