@@ -14,7 +14,8 @@ This extension is available on both [VS Code Marketplace](https://marketplace.vi
 
 - [PHPCS Version Support](#phpcs-version-support)
 - [Maintenance Status](#maintenance-status)
-    - [Active Maintainers](#active-maintainers)
+    - [Ownership Transfer](#ownership-transfer)
+    - [Maintainers](#maintainers)
 - [Installation](#installation)
 - [Usage](#usage)
     - [Format on save](#format-on-save)
@@ -65,7 +66,7 @@ The extension creator, [valeryan](https://github.com/valeryan), hasn't been able
 
 ### Ownership Transfer
 
-As of [MONTH YEAR], this repository transferred ownership to [yCodeTech](https://github.com/yCodeTech) and became the primary maintainer of the project. The extension creator [valeryan](https://github.com/valeryan) remains as a contributor.
+As of December 2026, this repository transferred ownership to [yCodeTech](https://github.com/yCodeTech) and became the primary maintainer of the project. The extension creator [valeryan](https://github.com/valeryan) remains as a contributor.
 
 There are no changes to the extension in the marketplaces; it will continue to be published under the same publisher and extension ID as before, so users do not need to take any action.
 
