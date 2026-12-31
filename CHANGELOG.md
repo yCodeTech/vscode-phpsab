@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.0.35] - 2026-12-31
+
+### What's Changed
+* docs: add security policy by @yCodeTech in https://github.com/yCodeTech/vscode-phpsab/pull/302
+* Security - bump dependency versions from dependabot by @github-actions[bot] in https://github.com/yCodeTech/vscode-phpsab/pull/304
+
+
+**Full Changelog**: https://github.com/yCodeTech/vscode-phpsab/compare/v0.0.34...v0.0.35
+
+
 ## [0.0.34] - 2026-12-20
 
 ### What's Changed
