@@ -20,8 +20,8 @@ permissions:
   actions: read
 
 jobs:
-  validate-and-build:
-    name: Validate Release and Build Extension
+  validate-release:
+    name: Validate Release
     runs-on: ubuntu-latest
     if: github.event_name == 'release'
     outputs:
@@ -65,22 +65,11 @@ jobs:
           npm run lint
           xvfb-run npm test
 
-      - name: Build Extension
-        run: npm run vscode:prepublish
-
-      - name: Verify Build Output
-        run: |
-          if [ ! -f "out/extension.js" ]; then
-            echo "❌ Build failed: out/extension.js not found"
-            exit 1
-          fi
-          echo "✅ Build successful"
-
   update-version-and-changelog:
     name: Update Version and Changelog
-    needs: validate-and-build
+    needs: validate-release
     runs-on: ubuntu-latest
-    if: needs.validate-and-build.outputs.is-valid == 'true'
+    if: needs.validate-release.outputs.is-valid == 'true'
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -104,7 +93,7 @@ jobs:
 
       - name: Update Package Version
         run: |
-          VERSION="${{ needs.validate-and-build.outputs.version }}"
+          VERSION="${{ needs.validate-release.outputs.version }}"
           CURRENT_VERSION=$(node -p "require('./package.json').version")
 
           if [ "$VERSION" = "$CURRENT_VERSION" ]; then
@@ -124,7 +113,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG_NAME: ${{ env.TAG_NAME }}
-          VERSION: ${{ needs.validate-and-build.outputs.version }}
+          VERSION: ${{ needs.validate-release.outputs.version }}
 
       - name: Check for Changes
         id: git-check
@@ -145,7 +134,7 @@ jobs:
           git add package.json package-lock.json CHANGELOG.md
           git commit -m "chore: release ${{ env.TAG_NAME }}
 
-          - Update version to ${{ needs.validate-and-build.outputs.version }}
+          - Update version to ${{ needs.validate-release.outputs.version }}
           - Update CHANGELOG.md with release notes"
           git push origin HEAD:${{ env.TARGET_BRANCH }}
 
@@ -159,45 +148,17 @@ jobs:
 
   deploy:
     name: Deploy to Marketplaces
-    needs: [validate-and-build, update-version-and-changelog]
+    needs: [validate-release, update-version-and-changelog]
     runs-on: ubuntu-latest
     environment: production
     # Runs for published, non-prerelease releases (after version bump/changelog jobs succeed) or manual dispatch.
     if: >-
       always() &&
       (
-        (github.event_name == 'release' && github.event.release.prerelease == false && needs.validate-and-build.result == 'success' && needs.update-version-and-changelog.result == 'success') ||
+        (github.event_name == 'release' && github.event.release.prerelease == false && needs.validate-release.result == 'success' && needs.update-version-and-changelog.result == 'success') ||
         github.event_name == 'workflow_dispatch'
       )
     steps:
-      - name: Checkout Repository
-        uses: actions/checkout@v7
-        with:
-          ref: ${{ github.event_name == 'release' && env.TARGET_BRANCH || github.ref }}
-          token: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Setup Node
-        uses: actions/setup-node@v7
-        with:
-          node-version: 22.x
-          cache: "npm"
-
-      - name: Install Dependencies
-        run: npm ci
-
-      # Release builds are already validated/built in validate-and-build; manual dispatch skips that job.
-      - name: Build Extension
-        if: github.event_name == 'workflow_dispatch'
-        run: npm run vscode:prepublish
-
-      - name: Verify Build Output
-        if: github.event_name == 'workflow_dispatch'
-        run: |
-          if [ ! -f "out/extension.js" ]; then
-            echo "❌ Build failed: out/extension.js not found"
-            exit 1
-          fi
-          echo "✅ Build successful"
 
       - name: Publish to Open VSX Registry
         if: github.event_name == 'release' || inputs.skip_open_vsx != true
