@@ -70,6 +70,8 @@ jobs:
     needs: validate-release
     runs-on: ubuntu-latest
     if: needs.validate-release.outputs.is-valid == 'true'
+    outputs:
+      commit: ${{ steps.release-commit.outputs.commit }}
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -146,27 +148,107 @@ jobs:
           git push origin ${{ env.TAG_NAME }} -f
           echo "✅ Updated tag ${{ env.TAG_NAME }} to point to release commit"
 
-  deploy:
-    name: Deploy to Marketplaces
+      # Record the commit that contains the release changes
+      - name: Record Release Commit
+        id: release-commit
+        run: echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+  package_extension:
+    name: Package Extension
     needs: [validate-release, update-version-and-changelog]
     runs-on: ubuntu-latest
-    environment: production
     permissions:
-      id-token: write
-    # Runs for published, non-prerelease releases (after version bump/changelog jobs succeed) or manual dispatch.
+      contents: read
     if: >-
-      always() &&
+      !cancelled() &&
       (
         (github.event_name == 'release' && github.event.release.prerelease == false && needs.validate-release.result == 'success' && needs.update-version-and-changelog.result == 'success') ||
         github.event_name == 'workflow_dispatch'
       )
+    outputs:
+      vsixPath: ${{ steps.package.outputs.vsixPath }}
+      artifactId: ${{ steps.upload.outputs.artifact-id }}
     steps:
+      - name: Verify Release Commit
+        if: github.event_name == 'release'
+        env:
+          RELEASE_COMMIT: ${{ needs.update-version-and-changelog.outputs.commit }}
+        run: |
+          if [ -z "$RELEASE_COMMIT" ]; then
+            echo "::error::Release commit was not recorded"
+            exit 1
+          fi
+
+      - name: Checkout Repository
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event_name == 'release' && needs.update-version-and-changelog.outputs.commit || github.sha }}
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22.x
+          cache: "npm"
+
+      - name: Install Dependencies
+        run: npm ci
+
+      # Package the extension without publishing it
+      - name: Package
+        id: package
+        uses: HaaLeo/publish-vscode-extension@v2
+        with:
+          dryRun: true
+
+      # Upload the packaged VSIX artifact for usage in the deploy job.
+      - name: Upload VSIX artifact
+        id: upload
+        uses: actions/upload-artifact@v4
+        with:
+          name: extension-vsix-${{ github.run_attempt }}
+          path: ${{ steps.package.outputs.vsixPath }}
+          if-no-files-found: error
+
+  deploy:
+    name: Deploy to Marketplaces
+    needs: package_extension
+    runs-on: ubuntu-latest
+    environment: production
+    permissions:
+      id-token: write
+    if: ${{ !cancelled() && needs.package_extension.result == 'success' }}
+    steps:
+      - name: Verify Artifact ID
+        env:
+          ARTIFACT_ID: ${{ needs.package_extension.outputs.artifactId }}
+        run: |
+          if [ -z "$ARTIFACT_ID" ]; then
+            echo "::error::Packaged extension artifact ID was not recorded"
+            exit 1
+          fi
+
+      - name: Download VSIX artifact
+        uses: actions/download-artifact@v4
+        with:
+          artifact-ids: ${{ needs.package_extension.outputs.artifactId }}
+          merge-multiple: true
+
+      - name: Verify Extension
+        env:
+          VSIX_PATH: ${{ needs.package_extension.outputs.vsixPath }}
+        run: |
+          if [ -z "$VSIX_PATH" ] || [ ! -f "$VSIX_PATH" ]; then
+            echo "::error::Packaged extension not found: $VSIX_PATH"
+            exit 1
+          fi
 
       - name: Publish to Open VSX Registry
         if: github.event_name == 'release' || inputs.skip_open_vsx != true
         uses: HaaLeo/publish-vscode-extension@v2
         with:
           trustedPublishing: true
+          extensionFile: ${{ needs.package_extension.outputs.vsixPath }}
 
       - name: Skip Open VSX Publishing
         if: github.event_name == 'workflow_dispatch' && inputs.skip_open_vsx == true
@@ -176,6 +258,7 @@ jobs:
         uses: HaaLeo/publish-vscode-extension@v2
         with:
           trustedPublishing: true
+          extensionFile: ${{ needs.package_extension.outputs.vsixPath }}
           registryUrl: https://marketplace.visualstudio.com
 
       - name: Report Success
