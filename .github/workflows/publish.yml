@@ -151,6 +151,8 @@ jobs:
     needs: [validate-release, update-version-and-changelog]
     runs-on: ubuntu-latest
     environment: production
+    permissions:
+      id-token: write
     # Runs for published, non-prerelease releases (after version bump/changelog jobs succeed) or manual dispatch.
     if: >-
       always() &&
@@ -164,7 +166,7 @@ jobs:
         if: github.event_name == 'release' || inputs.skip_open_vsx != true
         uses: HaaLeo/publish-vscode-extension@v2
         with:
-          pat: ${{ secrets.OPEN_VSX_TOKEN }}
+          trustedPublishing: true
 
       - name: Skip Open VSX Publishing
         if: github.event_name == 'workflow_dispatch' && inputs.skip_open_vsx == true
@@ -173,9 +175,8 @@ jobs:
       - name: Publish to Visual Studio Marketplace
         uses: HaaLeo/publish-vscode-extension@v2
         with:
-          pat: ${{ secrets.VS_MARKETPLACE_TOKEN }}
+          trustedPublishing: true
           registryUrl: https://marketplace.visualstudio.com
 
       - name: Report Success
-        run: |
-          echo "✅ Successfully published extension"
+        run: echo "✅ Successfully published extension"
