@@ -14,7 +14,8 @@ This extension is available on both [VS Code Marketplace](https://marketplace.vi
 
 - [PHPCS Version Support](#phpcs-version-support)
 - [Maintenance Status](#maintenance-status)
-    - [Active Maintainers](#active-maintainers)
+    - [Ownership Transfer](#ownership-transfer)
+    - [Maintainers](#maintainers)
 - [Installation](#installation)
 - [Usage](#usage)
     - [Format on save](#format-on-save)
@@ -61,15 +62,23 @@ This extension supports the [latest stable version of PHPCS 3.x](https://github.
 
 ## Maintenance Status
 
-My focus has shifted away from PHP to .NET development, I'm currently unable to dedicate much time to maintaining this project. However, the extension is fully operational in its current state. If you're interested in contributing as a co-maintainer to address any outstanding issues, please feel free to get in touch with me.
+The extension creator, [valeryan](https://github.com/valeryan), hasn't been able to dedicate much time to maintain the project because his focus shifted away from PHP to .NET development.
 
-### Active Maintainers
+### Ownership Transfer
 
-In Sept of 2025 [yCodeTech](https://github.com/yCodeTech) was added as a maintainer.
+As of December 2026, this repository transferred ownership to [yCodeTech](https://github.com/yCodeTech) and became the primary maintainer of the project. The extension creator [valeryan](https://github.com/valeryan) remains as a contributor.
 
-In June 2023 [jonathanbossenger](https://github.com/jonathanbossenger) reached out to me and offered to help with maintaining the extension. I have added him as a contributor and he will be monitoring new issues and helping me review PRs. I will still be around to help out if needed.
+There are no changes to the extension in the marketplaces; it will continue to be published under the same publisher and extension ID as before, so users do not need to take any action.
 
-In January 2024 [seebeen](https://github.com/seebeen) signed on to be a maintainer for this project and has been granted contributor status. (Currently Inactive)
+### Maintainers
+
+- In September 2025, [yCodeTech](https://github.com/yCodeTech) was added as a co-maintainer and has been actively fixing issues and improving the extension since. (Currently **Active**)
+
+- In January 2024, [seebeen](https://github.com/seebeen) signed on to be a contributor for this project. (Currently **Inactive**)
+
+- In June 2023, [jonathanbossenger](https://github.com/jonathanbossenger) reached out to valeryan and offered to help with maintaining the extension, monitoring new issues and helping review PRs. He was added as a contributor. (Currently **Inactive**)
+
+If you're interested in contributing as a co-maintainer to help address any outstanding issues and further improve the extension, please feel free to get in touch.
 
 ## Installation
 
